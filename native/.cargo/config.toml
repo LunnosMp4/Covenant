@@ -1,0 +1,6 @@
+# Build outputs stay on the main disk: /tmp is a small tmpfs on some dev boxes.
+[build]
+target-dir = "target"
+
+[env]
+TMPDIR = "/home/lunnos/tmp"

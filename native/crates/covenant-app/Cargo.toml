@@ -1,0 +1,37 @@
+[package]
+name = "covenant-app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Covenant native desktop app: eframe shell, tray, global shortcuts and runtime wiring."
+
+[dependencies]
+covenant-core = { workspace = true }
+covenant-store = { workspace = true }
+covenant-ai = { workspace = true }
+covenant-mcp = { workspace = true }
+covenant-platform = { workspace = true }
+covenant-ui = { workspace = true }
+eframe = { workspace = true }
+egui = { workspace = true }
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+anyhow = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+uuid = { workspace = true }
+dirs = { workspace = true }
+url = { workspace = true }
+vt100 = { workspace = true }
+chrono = { workspace = true }
+arboard = { workspace = true }
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+[target.'cfg(any(target_os = "windows", target_os = "macos"))'.dependencies]
+tray-icon = { workspace = true }
+global-hotkey = { workspace = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+global-hotkey = { workspace = true }
