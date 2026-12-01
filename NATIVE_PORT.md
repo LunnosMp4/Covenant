@@ -24,7 +24,7 @@ verified deliverable.
 | `--ui-selftest` | **154** bar/chat shapes, **115** settings shapes |
 | `--store-selftest` | config/task/note/conversation roundtrip OK |
 | `--pty-selftest` | real `/bin/sh` output `covenant-pty` |
-| `cargo build --release` | fat LTO, **9.8 MB** stripped binary |
+| `cargo build --release` | fat LTO, **11.2 MB** stripped binary, 20m11s |
 
 ## Reproduce
 

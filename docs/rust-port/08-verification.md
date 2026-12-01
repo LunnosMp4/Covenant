@@ -107,9 +107,9 @@ incremental = false
 ```
 
 ```
-    Finished `release` profile [optimized] target(s) in 34m 56s
+    Finished `release` profile [optimized] target(s) in 20m 11s
     EXIT=0
--rwxr-xr-x 10 244 504 target-release/release/covenant-app   # 9.8 MB stripped
+-rwxr-xr-x 11 162 928 target-release/release/covenant-app   # 11.2 MB stripped
 $ target-release/release/covenant-app --selftest
 covenant selftest
 version: 0.1.0
@@ -121,8 +121,9 @@ ok
 EXIT=0
 ```
 
-The fat-LTO release binary is **9.8 MB** (debug: 122 MB, unstripped): no
-Chromium, no Node, no dynamic JS runtime. It starts the self-test path without a
+The fat-LTO release binary is **11.2 MB** (debug: 117 MB): no Chromium, no
+Node, no dynamic JS runtime. All four selftests (`--selftest`, `--ui-selftest`,
+`--store-selftest`, `--pty-selftest`) pass on the release binary without a
 display.
 
 ## 5. Reproduce
