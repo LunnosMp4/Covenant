@@ -1,0 +1,136 @@
+// Design tokens shared by every Covenant surface.
+//
+// Values are the exact numbers from `docs/rust-port/03-design-system-audit.md`
+// (§1 tokens, §2 typography, §3 geometry, §5 motion). The Rust side
+// (`covenant_ui::theme::apply`) overwrites the colour properties at startup
+// from `covenant_core::theme::get_theme_css_vars`, so the defaults below are
+// only the dark Graphite preset — the same fallback the Electron app ships.
+
+export global Theme {
+    // ── Mode ────────────────────────────────────────────────────────────────
+    in-out property <bool> dark: true;
+
+    // ── Foreground / surfaces ───────────────────────────────────────────────
+    /// `--ui-fg`: white in dark, #111111 in light. Tailwind `white`.
+    in-out property <color> fg: #ffffff;
+    in-out property <color> on-danger: #ffffff;
+    /// 135° theme gradient used by the command bar and the floating surfaces.
+    in-out property <brush> window-gradient: @linear-gradient(135deg, #1b1c1f, #161719);
+    in-out property <color> surface: #1b1c1f;
+    in-out property <color> surface-strong: #232428;
+    in-out property <color> surface-raised: #262626;
+    /// Card tint used by the chat surface (translucent white in dark mode).
+    in-out property <color> card: #ffffff09;
+    in-out property <color> card-strong: #ffffff12;
+    in-out property <color> hairline: #ffffff1a;
+    in-out property <color> hairline-strong: #ffffff33;
+
+    // ── Neutral ramp (`--n-50` … `--n-950`, dark order) ─────────────────────
+    in-out property <[color]> neutral: [
+        #fafafa, #f5f5f5, #e5e5e5, #d4d4d4, #a3a3a3, #737373,
+        #525252, #404040, #262626, #171717, #0a0a0a
+    ];
+
+    // ── Semantic ramps ──────────────────────────────────────────────────────
+    in-out property <[color]> success: [
+        #ecfdf5, #d1fae5, #a7f3d0, #6ee7b7, #34d399, #10b981,
+        #059669, #047857, #065f46, #064e3b, #022c22
+    ];
+    in-out property <[color]> warning: [
+        #fffbeb, #fef3c7, #fde68a, #fcd34d, #fbbf24, #f59e0b,
+        #d97706, #b45309, #92400e, #78350f, #451a03
+    ];
+    in-out property <[color]> danger: [
+        #fef2f2, #fee2e2, #fecaca, #fca5a5, #f87171, #ef4444,
+        #dc2626, #b91c1c, #991b1b, #7f1d1d, #450a0a
+    ];
+
+    // ── Accent (derived from the theme gradient) ────────────────────────────
+    in-out property <color> accent: #e6e6e3;
+    in-out property <color> accent-soft: #e6e6e31f;
+    in-out property <color> accent-strong: #e6e6e342;
+    in-out property <color> on-accent: #151515;
+
+    // ── Chat ────────────────────────────────────────────────────────────────
+    in-out property <color> user-text: #f6f6f4;
+    in-out property <color> user-bg: #ffffff12;
+    in-out property <color> user-border: #ffffff1a;
+    in-out property <color> assistant-text: #f1f1ef;
+    in-out property <color> assistant-bg: #ffffff09;
+    in-out property <color> assistant-border: #ffffff14;
+    in-out property <color> meta-text: #9a9a98;
+    in-out property <color> scroll-thumb: #ffffff29;
+    in-out property <color> scroll-thumb-hover: #ffffff42;
+
+    // ── UI extras (`--ui-*`) ────────────────────────────────────────────────
+    in-out property <color> positive: #7fb08c;
+    in-out property <color> negative: #d08a7d;
+    in-out property <color> grid: #ffffff14;
+    in-out property <color> axis: #9a9a98;
+    in-out property <[color]> series: [
+        #8fa3b8, #b39a82, #8faf9a, #a99bbb, #b7a87f, #93afb5
+    ];
+
+    // ── Gamification tiers (TRIVIAL, EASY, MEDIUM, HARD, EPIC) ──────────────
+    in-out property <[color]> tier: [#9ca3af, #8fb4dc, #d9b36c, #d98a63, #d87c8a];
+
+    // ── Code syntax (`code-theme.css`) ──────────────────────────────────────
+    in-out property <color> code-fg: #d4d4d4;
+    in-out property <color> code-comment: #8b949e;
+    in-out property <color> code-punctuation: #c9ccd1;
+    in-out property <color> code-tag: #e58e8e;
+    in-out property <color> code-function: #8fb4e0;
+    in-out property <color> code-number: #e0b080;
+    in-out property <color> code-keyword: #c792ea;
+    in-out property <color> code-string: #a6d189;
+    in-out property <color> code-operator: #c9ccd1;
+    in-out property <color> code-property: #e0b080;
+
+    // ── Texture (film grain) ────────────────────────────────────────────────
+    /// `textureIntensity / 100 * 0.22` (default 0, max .22).
+    in-out property <float> texture-opacity: 0;
+
+    // ── Typography ──────────────────────────────────────────────────────────
+    in-out property <string> font-sans: "system-ui";
+    in-out property <string> font-mono: "Cascadia Mono";
+    in-out property <length> font-xs: 10.5px;
+    in-out property <length> font-sm: 11.5px;
+    in-out property <length> font-md: 13px;
+    in-out property <length> font-lg: 15px;
+    /// Composer / markdown h1.
+    in-out property <length> font-xl: 18px;
+    in-out property <float> leading-tight: 1.25;
+    in-out property <float> leading-normal: 1.5;
+
+    // ── Spacing ─────────────────────────────────────────────────────────────
+    in-out property <length> space-2xs: 2px;
+    in-out property <length> space-xs: 4px;
+    in-out property <length> space-sm: 8px;
+    in-out property <length> space-md: 12px;
+    in-out property <length> space-lg: 16px;
+    in-out property <length> space-xl: 24px;
+
+    // ── Radii ───────────────────────────────────────────────────────────────
+    in-out property <length> radius-sm: 6px;
+    in-out property <length> radius-md: 10px;
+    in-out property <length> radius-lg: 14px;
+    in-out property <length> radius-bar: 16px;
+    in-out property <length> radius-pill: 999px;
+
+    // ── Geometry (03-design-system-audit §3) ────────────────────────────────
+    in-out property <length> bar-width: 750px;
+    in-out property <length> bar-collapsed-height: 70px;
+    in-out property <length> bar-content-height: 52px;
+    in-out property <length> bar-gap: 8px;
+    in-out property <length> bar-max-input-height: 136px;
+    in-out property <length> toolbar-button: 32px;
+    in-out property <length> surface-body-collapsed: 300px;
+
+    // ── Motion (`constants/motion.ts`) ──────────────────────────────────────
+    in-out property <duration> motion-fast: 120ms;
+    in-out property <duration> motion-base: 180ms;
+    in-out property <duration> motion-slow: 260ms;
+    in-out property <duration> motion-surface: 220ms;
+    /// Default app feel: cubic-bezier(0.32, 0.72, 0, 1) (ease-out-quint-ish).
+    in-out property <int> motion-seed: 0;
+}

@@ -1,0 +1,1 @@
+{"rustc":17196716639556871883,"features":"","declared_features":"","target":0,"profile":0,"path":0,"deps":[[16226529040278277557,"build_script_build",false,17977207024324570989]],"local":[{"RerunIfChanged":{"output":"x86_64-pc-windows-gnu/debug/build/zmij/f18c7198e68b9aad/run/stdout","paths":["build.rs"]}}],"rustflags":["-C","opt-level=0"],"config":0,"compile_kind":0}

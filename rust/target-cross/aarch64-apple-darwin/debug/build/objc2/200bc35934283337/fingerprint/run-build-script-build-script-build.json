@@ -1,0 +1,1 @@
+{"rustc":17196716639556871883,"features":"","declared_features":"","target":0,"profile":0,"path":0,"deps":[[6086524926578679065,"build_script_build",false,1443635030220109203]],"local":[{"RerunIfChanged":{"output":"aarch64-apple-darwin/debug/build/objc2/200bc35934283337/run/stdout","paths":["build.rs"]}}],"rustflags":["-C","opt-level=0"],"config":0,"compile_kind":0}

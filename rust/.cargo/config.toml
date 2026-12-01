@@ -1,0 +1,9 @@
+# Build outputs stay on the main disk: /tmp is a small tmpfs on some dev boxes.
+[build]
+target-dir = "target"
+# 4-core / 7 GB machines get OOM-killed when rustc runs 8 jobs in parallel
+# (slint pulls resvg, image and fontique at once).
+jobs = 2
+
+[env]
+TMPDIR = "/home/lunnos/tmp"

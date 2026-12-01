@@ -1,0 +1,179 @@
+// The command bar: 750 px wide, 16 px radius, 135° theme gradient, 1 px
+// hairline, surface shadow, 8 px padding. Collapsed height 70 px
+// (8 + 52 + 8 + 2). See 03-design-system-audit §3.2.
+
+import { Theme } from "./theme.slint";
+import { IconButton, Kbd } from "./components.slint";
+import { Glyph } from "./icons.slint";
+
+export component CommandBar inherits Rectangle {
+    in-out property <string> text <=> input.text;
+    in property <string> placeholder: "What can I help you with today?";
+    in property <string> mode: "chat";
+    in property <bool> busy: false;
+    in property <bool> expanded: false;
+    in property <bool> show-generative: true;
+
+    callback edited(string);
+    callback submitted();
+    callback toolbar(string);
+    callback escape();
+    callback navigate(int);
+
+    width: Theme.bar-width;
+    height: Theme.bar-collapsed-height;
+    border-radius: Theme.radius-bar;
+    background: @linear-gradient(135deg, Theme.neutral[900], Theme.neutral[950]);
+    border-width: 1px;
+    border-color: Theme.hairline;
+    drop-shadow-color: #00000073;
+    drop-shadow-blur: 32px;
+    drop-shadow-offset-y: 12px;
+    drop-shadow-spread: -12px;
+
+    // A soft accent ring when the composer holds focus, like `focus-visible`
+    // in the React app (accent at 26 % over one pixel).
+    Rectangle {
+        x: 1px;
+        y: 1px;
+        width: parent.width - 2px;
+        height: parent.height - 2px;
+        border-radius: Theme.radius-bar - 1px;
+        background: transparent;
+        border-width: 1px;
+        border-color: input.has-focus ? Theme.accent-strong : transparent;
+        animate border-color { duration: Theme.motion-base; easing: ease-out; }
+    }
+
+    HorizontalLayout {
+        padding-left: 8px;
+        padding-right: 8px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+        spacing: 4px;
+
+        // ── Composer ────────────────────────────────────────────────────────
+        Rectangle {
+            horizontal-stretch: 1;
+            height: Theme.bar-content-height;
+            background: transparent;
+
+            // Placeholder is painted separately because Slint's TextInput has
+            // no placeholder property; it must disappear exactly when the
+            // field is empty, which is also when the caret sits at 0.
+            Text {
+                x: 16px;
+                width: parent.width - 32px;
+                height: parent.height;
+                text: root.placeholder;
+                color: Theme.neutral[500];
+                font-size: Theme.font-xl;
+                vertical-alignment: center;
+                overflow: elide;
+                visible: input.text == "";
+            }
+
+            input := TextInput {
+                x: 16px;
+                y: 0;
+                width: parent.width - 32px;
+                height: parent.height;
+                color: Theme.neutral[100];
+                font-size: Theme.font-xl;
+                letter-spacing: -0.18px;
+                vertical-alignment: center;
+                wrap: no-wrap;
+                single-line: true;
+                selection-background-color: Theme.accent-soft;
+                selection-foreground-color: Theme.neutral[100];
+                edited(text) => { root.edited(self.text); }
+                accepted => { root.submitted(); }
+
+                key-pressed(event) => {
+                    if (event.text == "\u{1b}") {
+                        root.escape();
+                        return accept;
+                    }
+                    if (event.text == "\u{1b}[A") {
+                        root.navigate(-1);
+                        return accept;
+                    }
+                    if (event.text == "\u{1b}[B") {
+                        root.navigate(1);
+                        return accept;
+                    }
+                    return reject;
+                }
+            }
+        }
+
+        // ── Toolbar ─────────────────────────────────────────────────────────
+        HorizontalLayout {
+            spacing: 4px;
+            alignment: end;
+            padding-bottom: 10px;
+
+            IconButton {
+                icon: "sparkle";
+                label: "Generative UI";
+                visible: root.show-generative;
+                active: false;
+                clicked => { root.toolbar("generative"); }
+            }
+            IconButton {
+                icon: "paperclip";
+                label: "Attach";
+                clicked => { root.toolbar("attach"); }
+            }
+            IconButton {
+                icon: "mic";
+                label: "Dictate";
+                clicked => { root.toolbar("mic"); }
+            }
+
+            Rectangle {
+                width: 4px;
+                background: transparent;
+            }
+
+            // Submit / stop: 32×32, radius 8, accent fill when armed.
+            Rectangle {
+                width: Theme.toolbar-button;
+                height: Theme.toolbar-button;
+                border-radius: Theme.radius-sm;
+                margin-right: 4px;
+                background: root.busy ? Theme.card-strong : (input.text == "" ? Theme.card : Theme.accent);
+                animate background { duration: Theme.motion-base; easing: ease-out; }
+
+                states [
+                    armed when submit-touch.has-hover && input.text != "" && !root.busy: {
+                        background: Theme.accent-strong;
+                    }
+                ]
+
+                submit-touch := TouchArea {
+                    mouse-cursor: input.text == "" && !root.busy ? default : pointer;
+                    clicked => {
+                        if (root.busy) {
+                            root.toolbar("stop");
+                        } else if (input.text != "") {
+                            root.submitted();
+                        }
+                    }
+                }
+
+                VerticalLayout {
+                    alignment: center;
+                    HorizontalLayout {
+                        alignment: center;
+                        Glyph {
+                            name: root.busy ? "stop" : "arrow-up";
+                            size: 16px;
+                            tint: root.busy ? Theme.neutral[300] : (input.text == "" ? Theme.neutral[600] : Theme.on-accent);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

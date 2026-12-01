@@ -1,0 +1,110 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/covenant-core",
+    "crates/covenant-store",
+    "crates/covenant-ai",
+    "crates/covenant-mcp",
+    "crates/covenant-platform",
+    "crates/covenant-ui",
+    "crates/covenant-app",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "MIT"
+authors = ["Covenant contributors"]
+repository = "https://github.com/LunnosMp4/Covenant"
+
+[workspace.dependencies]
+# Internal crates
+covenant-core = { path = "crates/covenant-core" }
+covenant-store = { path = "crates/covenant-store" }
+covenant-ai = { path = "crates/covenant-ai" }
+covenant-mcp = { path = "crates/covenant-mcp" }
+covenant-platform = { path = "crates/covenant-platform" }
+covenant-ui = { path = "crates/covenant-ui" }
+
+# Data / errors / async
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+anyhow = "1.0"
+tokio = { version = "1.43", features = [
+    "rt-multi-thread",
+    "macros",
+    "sync",
+    "time",
+    "fs",
+    "io-util",
+    "process",
+    "net",
+] }
+tokio-util = { version = "0.7", features = ["rt"] }
+futures-util = "0.3"
+bytes = "1.9"
+uuid = { version = "1.11", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde", "clock"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+parking_lot = "0.12"
+regex = "1.11"
+once_cell = "1.20"
+unicode-segmentation = "1.12"
+unicode-normalization = "0.1"
+base64 = "0.22"
+sha2 = "0.10"
+dirs = "6.0"
+async-trait = "0.1"
+futures = "0.3"
+
+# HTTP / JSON-RPC
+reqwest = { version = "0.12", default-features = false, features = [
+    "json",
+    "stream",
+    "rustls-tls",
+    "gzip",
+] }
+url = "2.5"
+
+# UI (native GPU, no web engine)
+slint = { version = "1.19", default-features = false, features = [
+    "std",
+    "backend-winit",
+    "renderer-femtovg",
+    "renderer-software",
+    "compat-1-2",
+    "accessibility",
+    "image-default-formats",
+] }
+slint-build = "1.19"
+
+# Platform integration
+tray-icon = "0.27"
+global-hotkey = "0.10"
+arboard = "3.7"
+portable-pty = "0.9"
+vt100 = "0.15"
+fontdb = "0.23"
+similar = "2.6"
+notify-rust = "4.19"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
+panic = "abort"
+incremental = false
+
+[profile.dev]
+opt-level = 1
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.test]
+opt-level = 1

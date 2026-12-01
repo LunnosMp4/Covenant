@@ -1,0 +1,17 @@
+[package]
+name = "covenant-ui"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Slint UI: design tokens, components, surfaces, animations and view-model conversions."
+
+[dependencies]
+covenant-core = { workspace = true }
+slint = { workspace = true }
+anyhow = { workspace = true }
+tracing = { workspace = true }
+parking_lot = { workspace = true }
+
+[build-dependencies]
+slint-build = { workspace = true }

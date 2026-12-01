@@ -1,0 +1,159 @@
+// Root window: frameless, transparent, always-on-top, bottom-centred.
+// Geometry from 03-design-system-audit §3.1: the bar sits 20px above the
+// bottom edge (root padding `pb-5`), surfaces grow upward only.
+
+import { Theme } from "./theme.slint";
+import { ResultRow, ToastView } from "./model.slint";
+import { ResultsPanel } from "./results.slint";
+import { CommandBar } from "./command_bar.slint";
+import { ChatSurface } from "./surfaces/chat.slint";
+import { ChatBubble } from "./model.slint";
+
+export component MainWindow inherits Window {
+    in-out property <string> query;
+    in-out property <string> placeholder: "What can I help you with today?";
+    in-out property <string> mode: "chat";
+    in-out property <[ResultRow]> results;
+    in-out property <bool> busy: false;
+    in-out property <bool> expanded: false;
+    in-out property <string> status: "";
+    in-out property <ToastView> toast: { message: "", kind: "info", visible: false };
+    in-out property <float> texture-opacity: 0;
+    in-out property <bool> surface-open: false;
+    in-out property <length> surface-height: 300px;
+    /// `max(750, viewportWidth - 80)` in the Electron app; the bar stays 750.
+    in-out property <length> surface-width: 750px;
+    in-out property <[ChatBubble]> messages;
+    in-out property <int> typing-phase: 0;
+
+    callback submit(string);
+    callback query-edited(string);
+    callback row-activated(string);
+    callback toolbar-clicked(string);
+    callback escape();
+    callback navigate(int);
+    callback close-requested();
+    callback copy-message(string);
+    callback retry-message(string);
+    callback toggle-reasoning(string);
+    callback open-settings();
+
+    title: "Covenant";
+    no-frame: true;
+    always-on-top: true;
+    background: transparent;
+    width: 800px;
+    height: 520px;
+    default-font-family: Theme.font-sans;
+    default-font-size: Theme.font-md;
+
+    // Escape closes the topmost layer; handled here so it works when the
+    // composer does not have focus (the React root capture handler).
+    forward-focus: composer-focus;
+    composer-focus := FocusScope {
+        key-pressed(event) => {
+            if (event.text == "\u{1b}" || event.text == "\u{1b}[27~") {
+                root.escape();
+                return accept;
+            }
+            return reject;
+        }
+    }
+
+    VerticalLayout {
+        alignment: end;
+        padding-bottom: 20px;
+        padding-left: 24px;
+        padding-right: 24px;
+
+        // Surfaces and the bar are exactly 750 px wide (`max(750, vw - 80)`
+        // when expanded), centred, never stretched by the window.
+        HorizontalLayout {
+            alignment: center;
+            // ── Floating surface host (chat / code / notes / paste) ─────────
+            ChatSurface {
+            visible: root.surface-open;
+            width: root.surface-width;
+            height: root.surface-height;
+            messages: root.messages;
+            streaming: root.busy;
+            typing-phase: root.typing-phase;
+            animate height { duration: Theme.motion-surface; easing: cubic-bezier(0.32, 0.72, 0, 1); }
+            copy(id) => { root.copy-message(id); }
+            retry(id) => { root.retry-message(id); }
+            toggle-reasoning(id) => { root.toggle-reasoning(id); }
+            stop => { root.toolbar-clicked("stop"); }
+            }
+        }
+
+        Rectangle {
+            height: 8px;
+            background: transparent;
+            visible: root.surface-open;
+        }
+
+        // ── Results / launcher list ─────────────────────────────────────────
+        HorizontalLayout {
+            alignment: center;
+            ResultsPanel {
+            rows: root.results;
+            width: root.surface-width;
+            activated(id) => { root.row-activated(id); }
+            animate height { duration: Theme.motion-base; easing: cubic-bezier(0.32, 0.72, 0, 1); }
+            }
+        }
+
+        Rectangle {
+            height: 8px;
+            background: transparent;
+            visible: root.results.length > 0;
+        }
+
+        // ── Composer ────────────────────────────────────────────────────────
+        HorizontalLayout {
+            alignment: center;
+            CommandBar {
+            width: Theme.bar-width;
+            text <=> root.query;
+            placeholder: root.placeholder;
+            mode: root.mode;
+            busy: root.busy;
+            expanded: root.expanded;
+            edited(text) => { root.query-edited(text); }
+            submitted => { root.submit(root.query); }
+            escape => { root.escape(); }
+            navigate(dir) => { root.navigate(dir); }
+            toolbar(id) => { root.toolbar-clicked(id); }
+            }
+        }
+
+        // ── Toast (XP, copy confirmation, errors) ───────────────────────────
+        Rectangle {
+            height: 8px;
+            background: transparent;
+            visible: root.toast.visible;
+        }
+        Rectangle {
+            visible: root.toast.visible;
+            horizontal-stretch: 1;
+            height: 40px;
+            border-radius: Theme.radius-lg;
+            background: root.toast.kind == "error" ? Theme.danger[900] : Theme.neutral[900];
+            border-width: 1px;
+            border-color: Theme.hairline;
+            drop-shadow-color: #00000066;
+            drop-shadow-blur: 24px;
+            drop-shadow-offset-y: 8px;
+            opacity: root.toast.visible ? 1 : 0;
+            animate opacity { duration: Theme.motion-base; easing: ease-out; }
+
+            Text {
+                text: root.toast.message;
+                color: root.toast.kind == "error" ? Theme.danger[200] : Theme.neutral[200];
+                font-size: Theme.font-md;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+    }
+}

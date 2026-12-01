@@ -1,0 +1,46 @@
+[package]
+name = "covenant-platform"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Operating-system adapters: window attributes, tray, global shortcuts, clipboard history capture, PTY, installed apps, fonts and notifications."
+
+[dependencies]
+covenant-core = { workspace = true }
+covenant-store = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+parking_lot = { workspace = true }
+arboard = { workspace = true }
+portable-pty = { workspace = true }
+# The default `libappindicator` backend links GTK and is unavailable on many
+# Linux boxes; `ksni` speaks StatusNotifierItem over D-Bus in pure Rust.
+tray-icon = { version = "0.27", default-features = false, features = ["ksni"] }
+global-hotkey = { workspace = true }
+notify-rust = { workspace = true }
+fontdb = { workspace = true }
+raw-window-handle = "0.6"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+sha2 = { workspace = true }
+dirs = { workspace = true }
+
+[dev-dependencies]
+tempfile = "3"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging", "Win32_Graphics_Dwm"] }
+keyring = { version = "3.6", default-features = false, features = ["windows-native"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", features = ["NSWindow", "NSVisualEffectView", "NSView", "NSResponder"] }
+objc2-foundation = { version = "0.3", features = ["NSGeometry", "std"] }
+keyring = { version = "3.6", default-features = false, features = ["apple-native"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# Kernel keyring: no D-Bus/GTK dependency, and the file fallback still applies
+# when the session has no keyring available (headless CI, locked session).
+keyring = { version = "3.6", default-features = false, features = ["linux-native"] }

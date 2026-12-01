@@ -1,0 +1,1 @@
+{"rustc":17196716639556871883,"features":"","declared_features":"","target":0,"profile":0,"path":0,"deps":[[14156459146412379794,"build_script_build",false,6746115343589711557]],"local":[{"RerunIfEnvChanged":{"var":"WINAPI_NO_BUNDLED_LIBRARIES","val":null}}],"rustflags":["-C","opt-level=0"],"config":0,"compile_kind":0}

@@ -1,0 +1,41 @@
+[package]
+name = "covenant-app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Covenant binary: bootstrap, tokio runtime, command bus and the Slint event loop."
+
+[[bin]]
+name = "covenant"
+path = "src/main.rs"
+
+[dependencies]
+covenant-core = { workspace = true }
+covenant-store = { workspace = true }
+covenant-ui = { workspace = true }
+slint = { workspace = true }
+tokio = { workspace = true }
+tokio-util = { workspace = true }
+parking_lot = { workspace = true }
+serde_json = { workspace = true }
+anyhow = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+uuid = { workspace = true }
+async-trait = { workspace = true }
+
+# Network + OS crates are still being written by their owners and are therefore
+# *optional*: the binary must build and run offline without them.
+#
+# TODO(port): `covenant-mcp` is still a placeholder module and
+# `covenant-platform` does not compile yet (`apps`, `tray`, `pty`, … modules are
+# missing). They are deliberately not listed as dependencies until their public
+# API lands; see `commands/mcp.rs` and `platform` TODOs for the intended glue.
+covenant-ai = { workspace = true, optional = true }
+
+[features]
+default = []
+# Enables `covenant_ai` as the chat backend. Off by default: the crate is being
+# ported in parallel, so the app ships with the offline `EchoBackend`.
+live-ai = ["dep:covenant-ai"]

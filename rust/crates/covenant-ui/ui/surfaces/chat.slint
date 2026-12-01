@@ -1,0 +1,216 @@
+// Chat transcript surface.
+//
+// Slint's `StyledText` covers inline Markdown (emphasis, inline code, links,
+// lists) but not headings, fenced code, tables, block quotes or math, so the
+// Rust side splits each message into typed blocks and this file paints them.
+// See docs/rust-port/03-design-system-audit.md §2 for the exact type scale.
+
+import { Theme } from "../theme.slint";
+import { ChatBubble, ChatBlock } from "../model.slint";
+import { Surface, TypingDots } from "../components.slint";
+
+component CodeBlock inherits Rectangle {
+    in property <string> text;
+    in property <string> language;
+
+    border-radius: Theme.radius-md;
+    background: Theme.neutral[10];
+    border-width: 1px;
+    border-color: Theme.hairline;
+    height: code.preferred-height + 44px;
+
+    Rectangle {
+        height: 28px;
+        width: parent.width;
+        background: transparent;
+        Text {
+            x: 12px;
+            text: root.language == "" ? "CODE" : root.language;
+            color: Theme.neutral[500];
+            font-size: 11px;
+            letter-spacing: 0.08em;
+            vertical-alignment: center;
+            height: 28px;
+        }
+    }
+
+    code := Text {
+        x: 12px;
+        y: 30px;
+        width: parent.width - 24px;
+        text: root.text;
+        color: Theme.code-fg;
+        font-family: Theme.font-mono;
+        font-size: 12px;
+        wrap: word-wrap;
+    }
+}
+
+component BlockView inherits Rectangle {
+    in property <ChatBlock> block;
+    in property <bool> user: false;
+
+    height: block-rect.height;
+    background: transparent;
+
+    block-rect := Rectangle {
+        width: parent.width;
+
+        if root.block.kind == "code": CodeBlock {
+            text: root.block.text;
+            language: root.block.language;
+            width: parent.width;
+        }
+
+        if root.block.kind == "heading": Text {
+            width: parent.width;
+            text: root.block.text;
+            color: root.user ? Theme.user-text : Theme.assistant-text;
+            font-size: root.block.level <= 1 ? 18px : (root.block.level == 2 ? 16px : 15px);
+            font-weight: 600;
+            wrap: word-wrap;
+        }
+
+        if root.block.kind == "rule": Rectangle {
+            width: parent.width;
+            height: 1px;
+            background: Theme.hairline;
+        }
+
+        if root.block.kind == "table": Rectangle {
+            width: parent.width;
+            height: table-column.preferred-height * 3;
+            background: transparent;
+
+            table-column := Text {
+                width: parent.width;
+                text: root.block.table;
+                color: root.user ? Theme.user-text : Theme.assistant-text;
+                font-size: 12px;
+                wrap: word-wrap;
+            }
+        }
+
+        if root.block.kind == "quote": Rectangle {
+            width: parent.width;
+            height: quote-text.preferred-height + 8px;
+            background: transparent;
+            border-width: 2px;
+            border-color: Theme.hairline;
+
+            quote-text := Text {
+                x: 10px;
+                width: parent.width - 10px;
+                text: root.block.text;
+                color: Theme.meta-text;
+                font-size: 12px;
+                wrap: word-wrap;
+            }
+        }
+
+        if root.block.kind == "paragraph" || root.block.kind == "list": StyledText {
+            width: parent.width;
+            text: @markdown("{{root.block.text}}");
+            color: root.user ? Theme.user-text : Theme.assistant-text;
+            font-size: 13px;
+            line-height: 1.55;
+        }
+    }
+}
+
+component MessageRow inherits Rectangle {
+    in property <ChatBubble> message;
+    callback retry(string);
+
+    height: row.height;
+    background: transparent;
+
+    row := Rectangle {
+        width: parent.width;
+        height: content.preferred-height + 24px;
+        border-radius: Theme.radius-lg;
+        background: root.message.role == "user" ? Theme.user-bg : Theme.assistant-bg;
+        border-width: 1px;
+        border-color: root.message.role == "user" ? Theme.user-border : Theme.assistant-border;
+
+        content := VerticalLayout {
+            x: 14px;
+            y: 12px;
+            width: parent.width - 28px;
+            spacing: 6px;
+
+            if root.message.reasoning != "": Rectangle {
+                width: parent.width;
+                height: reasoning-text.preferred-height + 12px;
+                border-radius: Theme.radius-sm;
+                background: Theme.neutral[10];
+                border-width: 2px;
+                border-color: Theme.hairline;
+
+                reasoning-text := Text {
+                    x: 12px;
+                    y: 6px;
+                    width: parent.width - 24px;
+                    text: root.message.reasoning;
+                    color: Theme.meta-text;
+                    font-size: 12px;
+                    wrap: word-wrap;
+                }
+            }
+
+            for block in root.message.blocks: BlockView {
+                block: block;
+                user: root.message.role == "user";
+            }
+
+            Text {
+                text: root.message.meta;
+                color: Theme.meta-text;
+                font-size: 10.5px;
+                visible: root.message.meta != "";
+            }
+        }
+    }
+}
+
+export component ChatSurface inherits Surface {
+    in property <[ChatBubble]> messages;
+    in property <bool> streaming: false;
+    in property <int> typing-phase: 0;
+    in property <string> empty-label: "Ask anything to get started.";
+    callback copy(string);
+    callback retry(string);
+    callback toggle-reasoning(string);
+    callback stop();
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: 10px;
+        alignment: start;
+
+        if root.messages.length == 0: Text {
+            text: root.empty-label;
+            color: Theme.meta-text;
+            font-size: Theme.font-md;
+            horizontal-alignment: center;
+        }
+
+        for message in root.messages: MessageRow {
+            message: message;
+            retry(id) => { root.retry(id); }
+        }
+
+        Rectangle {
+            height: 20px;
+            width: parent.width;
+            background: transparent;
+            visible: root.streaming;
+            TypingDots {
+                active: root.streaming;
+                phase: root.typing-phase;
+                x: 4px;
+                y: 4px;
+            }
+        }
+    }
+}

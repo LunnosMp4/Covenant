@@ -1,0 +1,41 @@
+// Navigation icons, ported from `src/renderer/src/ui/icons.tsx` (lucide,
+// 24×24 viewBox, 2px stroke, round caps/joins). Only the glyphs used by the
+// command bar chrome live here; surfaces add their own in their own file.
+
+import { Theme } from "./theme.slint";
+
+export component Glyph inherits Path {
+    in property <string> name: "";
+    in property <length> size: 18px;
+    in property <color> tint: Theme.neutral[400];
+    in property <length> weight: 2px;
+
+    width: size;
+    height: size;
+    viewbox-width: 24;
+    viewbox-height: 24;
+    fill: transparent;
+    stroke: tint;
+    stroke-width: weight;
+    stroke-line-cap: round;
+    stroke-line-join: round;
+
+    commands: root.name == "arrow-up" ? "M12 19V5 M5 12l7-7 7 7"
+        : root.name == "sparkle" ? "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"
+        : root.name == "menu" ? "M4 6h16 M4 12h16 M4 18h16"
+        : root.name == "expand" ? "M15 3h6v6 M9 21H3v-6 M21 3l-7 7 M3 21l7-7"
+        : root.name == "collapse" ? "M4 14h6v6 M20 10h-6V4 M14 10l7-7 M3 21l7-7"
+        : root.name == "close" ? "M18 6L6 18 M6 6l12 12"
+        : root.name == "check" ? "M20 6L9 17l-5-5"
+        : root.name == "terminal" ? "M4 17l6-5-6-5 M12 19h8"
+        : root.name == "note" ? "M4 4h12l4 4v12H4z M16 4v4h4"
+        : root.name == "tasks" ? "M9 6h11 M9 12h11 M9 18h11 M4 6l1 1 2-2 M4 12l1 1 2-2 M4 18l1 1 2-2"
+        : root.name == "grid" ? "M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z"
+        : root.name == "gear" ? "M12 15.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"
+        : root.name == "search" ? "M11 19a8 8 0 100-16 8 8 0 000 16z M21 21l-4.3-4.3"
+        : root.name == "paperclip" ? "M21 11.5l-8.5 8.5a5 5 0 01-7-7l9-9a3.5 3.5 0 015 5l-9 9a2 2 0 01-3-3l8-8"
+        : root.name == "mic" ? "M12 3a3 3 0 00-3 3v5a3 3 0 006 0V6a3 3 0 00-3-3z M5 11a7 7 0 0014 0 M12 18v3"
+        : root.name == "pin" ? "M12 17v5 M9 3h6l-1 6 3 3H7l3-3z"
+        : root.name == "stop" ? "M6 6h12v12H6z"
+        : "";
+}

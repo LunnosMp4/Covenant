@@ -1,0 +1,24 @@
+[package]
+name = "covenant-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Covenant domain core: configuration, themes, models, chat, tasks, notes, paste, launcher, terminals and generative-UI contracts. Pure, I/O-free, fully tested."
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+uuid = { workspace = true }
+chrono = { workspace = true }
+regex = { workspace = true }
+once_cell = { workspace = true }
+unicode-segmentation = { workspace = true }
+base64 = { workspace = true }
+sha2 = { workspace = true }
+url = { workspace = true }
+similar = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }

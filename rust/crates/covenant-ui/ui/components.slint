@@ -1,0 +1,168 @@
+// Primitive components shared by the command bar and the surfaces.
+// Sizes and states come from `docs/rust-port/03-design-system-audit.md` §4.
+
+import { Theme } from "./theme.slint";
+import { Glyph } from "./icons.slint";
+
+/// Quadratic "app feel" curve used by every transition unless stated
+/// otherwise: cubic-bezier(0.32, 0.72, 0, 1).
+export component IconButton inherits Rectangle {
+    in property <string> icon;
+    in property <string> label;
+    in property <bool> active: false;
+    in property <bool> interactive: true;
+    in property <length> glyph-size: 16px;
+    callback clicked();
+
+    width: 32px;
+    height: 32px;
+    border-radius: Theme.radius-sm;
+    background: active ? Theme.card-strong : transparent;
+    border-width: 1px;
+    border-color: active ? Theme.hairline : transparent;
+    animate background { duration: Theme.motion-base; easing: ease-out; }
+    animate border-color { duration: Theme.motion-base; easing: ease-out; }
+
+    states [
+        hovered when touch.has-hover: {
+            background: Theme.card;
+            border-color: Theme.hairline;
+        }
+        pressed when touch.pressed: {
+            background: Theme.card-strong;
+        }
+    ]
+
+    transitions [
+        in { animate background { duration: Theme.motion-fast; } }
+        out { animate background { duration: Theme.motion-base; } }
+    ]
+
+    touch := TouchArea {
+        enabled: root.interactive;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+
+    VerticalLayout {
+        alignment: center;
+        HorizontalLayout {
+            alignment: center;
+            Glyph {
+                name: root.icon;
+                size: root.glyph-size;
+                tint: root.active ? Theme.neutral[100] : Theme.neutral[400];
+            }
+        }
+    }
+}
+
+/// A small keyboard hint (`Kbd` in the React app): 10px uppercase,
+/// 0.08em tracking, hairline border.
+export component Kbd inherits Rectangle {
+    in property <string> label;
+    height: 18px;
+    min-width: 18px;
+    border-radius: Theme.radius-sm;
+    background: Theme.card;
+    border-width: 1px;
+    border-color: Theme.hairline;
+
+    Text {
+        text: root.label;
+        color: Theme.neutral[500];
+        font-size: 10px;
+        font-weight: 600;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        letter-spacing: 0.08em;
+    }
+}
+
+/// Pill used for tiers, counts and status.
+export component Badge inherits Rectangle {
+    in property <string> label;
+    in property <color> tint: Theme.neutral[400];
+    height: 18px;
+    border-radius: Theme.radius-pill;
+    background: Theme.card;
+    border-width: 1px;
+    border-color: Theme.hairline;
+    padding-left: 8px;
+    padding-right: 8px;
+
+    Text {
+        text: root.label;
+        color: root.tint;
+        font-size: Theme.font-xs;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        vertical-alignment: center;
+    }
+}
+
+export component Divider inherits Rectangle {
+    height: 1px;
+    background: Theme.hairline;
+}
+
+/// The floating panel that hosts results, chat and settings.
+/// Gradient 135°, 16px radius, 1px hairline, `--surface-shadow`.
+export component Surface inherits Rectangle {
+    in property <length> radius: Theme.radius-bar;
+    background: @linear-gradient(135deg, Theme.neutral[900], Theme.neutral[950]);
+    border-radius: root.radius;
+    border-width: 1px;
+    border-color: Theme.hairline;
+    drop-shadow-color: #0000008c;
+    drop-shadow-blur: 32px;
+    drop-shadow-offset-y: 12px;
+    drop-shadow-spread: -12px;
+    clip: true;
+}
+
+/// Thin custom scrollbar drawn on demand (the app hides native scrollbars).
+export component ScrollRail inherits Rectangle {
+    in property <float> position: 0;
+    in property <float> size: 1;
+    width: 6px;
+    background: transparent;
+
+    Rectangle {
+        y: (parent.height - self.height) * root.position;
+        height: max(24px, parent.height * root.size);
+        width: parent.width;
+        border-radius: Theme.radius-pill;
+        background: Theme.scroll-thumb;
+        animate background { duration: Theme.motion-base; }
+        states [
+            hovered when touch.has-hover: { background: Theme.scroll-thumb-hover; }
+        ]
+        touch := TouchArea {}
+    }
+}
+
+/// Typing indicator used while the model streams and no content arrived yet.
+/// `phase` is advanced by the Rust ticker (0..2), one step every 320 ms, so the
+/// dots pulse exactly like the CSS keyframes in the React app.
+export component TypingDots inherits Rectangle {
+    in property <bool> active: true;
+    in property <int> phase: 0;
+    in property <length> dot-size: 4px;
+    height: dot-size * 2;
+    width: dot-size * 7;
+    background: transparent;
+
+    HorizontalLayout {
+        spacing: root.dot-size;
+        alignment: center;
+        for index in 3: Rectangle {
+            width: root.dot-size;
+            height: root.dot-size;
+            border-radius: Theme.radius-pill;
+            background: Theme.neutral[500];
+            opacity: root.active ? (root.phase == index ? 1 : 0.35) : 0.3;
+            animate opacity { duration: 200ms; easing: ease-out; }
+        }
+    }
+}

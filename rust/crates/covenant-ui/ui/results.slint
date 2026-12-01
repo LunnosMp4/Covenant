@@ -1,0 +1,152 @@
+// Results list shown above the command bar (launcher, slash commands,
+// workflows, tasks, conversations). Row = 44px, radius 10, 8px inset.
+
+import { Theme } from "./theme.slint";
+import { ResultRow } from "./model.slint";
+import { Glyph } from "./icons.slint";
+import { Surface, Badge, Kbd } from "./components.slint";
+
+component ResultItem inherits Rectangle {
+    in property <ResultRow> row;
+    in property <bool> active: false;
+    callback activated();
+
+    height: 44px;
+    border-radius: Theme.radius-md;
+    background: active ? Theme.card-strong : transparent;
+    border-width: 1px;
+    border-color: active ? Theme.hairline : transparent;
+    animate background { duration: Theme.motion-fast; easing: ease-out; }
+    animate border-color { duration: Theme.motion-fast; easing: ease-out; }
+
+    states [
+        hovered when touch.has-hover && !root.active: {
+            background: Theme.card;
+        }
+    ]
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.activated(); }
+    }
+
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 10px;
+        alignment: center;
+
+        Rectangle {
+            width: 26px;
+            height: 26px;
+            border-radius: Theme.radius-sm;
+            background: root.active ? Theme.card-strong : Theme.card;
+            VerticalLayout {
+                alignment: center;
+                HorizontalLayout {
+                    alignment: center;
+                    Glyph {
+                        name: root.row.icon;
+                        size: 14px;
+                        tint: root.active ? Theme.neutral[200] : Theme.neutral[400];
+                    }
+                }
+            }
+        }
+
+        VerticalLayout {
+            alignment: center;
+            spacing: 1px;
+            VerticalLayout {
+                alignment: center;
+                Text {
+                    text: root.row.title;
+                    color: Theme.neutral[100];
+                    font-size: Theme.font-md;
+                    font-weight: 500;
+                    overflow: elide;
+                    vertical-alignment: center;
+                }
+            }
+            Text {
+                text: root.row.subtitle;
+                color: Theme.meta-text;
+                font-size: Theme.font-sm;
+                overflow: elide;
+                visible: root.row.subtitle != "";
+                vertical-alignment: center;
+            }
+        }
+
+        Rectangle { horizontal-stretch: 1; background: transparent; }
+
+        Badge {
+            visible: root.row.badge != "";
+            label: root.row.badge;
+        }
+    }
+}
+
+export component ResultsPanel inherits Surface {
+    in property <[ResultRow]> rows;
+    in property <int> selected: 0;
+    in property <string> empty-label: "No results";
+    callback activated(string);
+
+    visible: root.rows.length > 0;
+    height: min(384px, root.rows.length * 44px + 20px);
+    radius: Theme.radius-bar;
+
+    VerticalLayout {
+        padding: 8px;
+        spacing: 2px;
+
+        if root.rows.length == 0: Rectangle {
+            height: 48px;
+            Text {
+                text: root.empty-label;
+                color: Theme.meta-text;
+                font-size: Theme.font-md;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+
+        for item in root.rows: ResultItem {
+            row: item;
+            active: item.selected;
+            activated => { root.activated(item.id); }
+        }
+    }
+}
+
+/// Narrow footer displayed under the list: shortcut hints, matching the
+/// React panel footer (10px uppercase, 0.12em tracking).
+export component ResultsFooter inherits Rectangle {
+    in property <string> hint: "";
+    in property <string> action: "";
+    height: 28px;
+    background: transparent;
+
+    HorizontalLayout {
+        alignment: end;
+        spacing: 6px;
+        Text {
+            text: root.hint;
+            color: Theme.neutral[500];
+            font-size: 10px;
+            letter-spacing: 0.12em;
+            vertical-alignment: center;
+            visible: root.hint != "";
+        }
+        Kbd { label: "↵"; visible: root.action != ""; }
+        Text {
+            text: root.action;
+            color: Theme.neutral[500];
+            font-size: 10px;
+            letter-spacing: 0.12em;
+            vertical-alignment: center;
+            visible: root.action != "";
+        }
+    }
+}

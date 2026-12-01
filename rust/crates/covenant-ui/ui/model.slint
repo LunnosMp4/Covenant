@@ -1,0 +1,99 @@
+// View-model structs shared across surfaces.
+
+export struct ResultRow {
+    id: string,
+    kind: string,
+    title: string,
+    subtitle: string,
+    badge: string,
+    icon: string,
+    selected: bool,
+}
+
+export struct ToolbarButton {
+    id: string,
+    icon: string,
+    label: string,
+    active: bool,
+    enabled: bool,
+}
+
+/// One block of a rendered Markdown message. Splitting happens in Rust
+/// (`covenant_core::text::markdown_blocks`) because Slint's StyledText does not
+/// support headings, tables, block quotes or math.
+export struct ChatBlock {
+    kind: string,      // paragraph | heading | code | quote | list | table | rule
+    level: int,        // heading level 1..3, 0 otherwise
+    text: string,      // markdown for paragraph/list/quote, plain for code
+    language: string,
+    /// Pre-split table rows joined with `\u{1f}` and cells with `\u{1e}`.
+    table: string,
+}
+
+/// One rendered row of the chat transcript.
+///
+/// `text` is Markdown. `StyledText` renders it with `@markdown(...)`; the
+/// Rust side pre-splits long messages so only complete blocks are painted
+/// while streaming (`covenant_core::text::split_streamed_markdown`).
+export struct ChatBubble {
+    id: string,
+    role: string,
+    text: string,
+    meta: string,
+    reasoning: string,
+    reasoning-label: string,
+    streaming: bool,
+    stopped: bool,
+    has-sources: bool,
+    /// Number of tool cards attached to this assistant message.
+    tool-count: int,
+    blocks: [ChatBlock],
+}
+
+export struct ToolCard {
+    id: string,
+    kind: string,
+    title: string,
+    detail: string,
+    status: string,
+}
+
+export struct TaskRow {
+    id: string,
+    title: string,
+    done: bool,
+    tier: string,
+    xp: int,
+    category: string,
+    evaluating: bool,
+}
+
+export struct GamificationView {
+    level: int,
+    xp: int,
+    xp-to-next: int,
+    streak: int,
+    rank: string,
+    total-xp: int,
+}
+
+export struct ToastView {
+    message: string,
+    kind: string,
+    visible: bool,
+}
+
+export struct SettingsHeader {
+    title: string,
+    subtitle: string,
+}
+
+export struct SettingsField {
+    id: string,
+    label: string,
+    hint: string,
+    value: string,
+    kind: string,
+    control: string,
+    enabled: bool,
+}
